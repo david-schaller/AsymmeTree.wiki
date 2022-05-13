@@ -1,4 +1,6 @@
-# Tree data structures
+# Preliminaries
+
+## Tree data structures
 
 The class `Tree` in [tralda](https://github.com/david-schaller/tralda) implements a tree data structure which is essential for most of the modules in the package.
 
@@ -7,7 +9,7 @@ The nodes in the simulated trees have attributes:
 | Attribute | Description and type |
 | --- | ----------- |
 | `label` | node label, usually `int` |
-| `event` | the type of the event, in gene trees: 'S' for speciation, 'D' for duplication, 'H' for horizontal gene transfer, 'L' for loss, `str` |
+| `event` | the type of the event, in gene trees: 'S' for speciation, 'D' for duplication, 'H' for horizontal gene transfer, 'L' for loss, 'GC' for gene conversion, `str` |
 | `reconc` | only gene trees; species in which the gene resides, i.e., `label` of some vertex in a species tree, `int` for extant genes, can be of type `tuple` (of two `int`s) for inner and loss vertices |
 | `tstamp` | time stamp of the event (`double`) |
 | `dist` | evolutionary distance from the parent vertex (`double`); if no evolution rates (see below) were simulated yet, then this value corresponds to the divergence time between the vertex and its parent |
@@ -37,6 +39,24 @@ In case of a gene tree, the reconciliation is represented in brackets, e.g. '(3<
 To suppress this, use `to_newick(reconc=False)`. Likewise, to suppress the distances, you can use `to_newick(distance=False)`.
 The function `parse_newick()` can handle this customized format as well as the standard Newick format.
 
+
+## Distributions for sampling
+
+<details>
+<summary>The following distributions are available for sampling: (Click to expand)</summary>
+
+| Distribution | Syntax | Parameters |
+| --- | --- | --- |
+| constant | `x` or `('constant', x)` | `x` must be a number |
+| uniform (continuous) | `('uniform', a, b)` | `a`<=`b` must be numbers |
+| uniform (discrete) | `('uniform_discrete', a, b)` | `a`<=`b` must be `int`s |
+| gamma | `('gamma', shape, scale)` | `shape` and `scale` must be `floats`>0 |
+| gamma (mean) | `('gamma_mean', mean)` | `mean` must be a number>0, shape=1 and scale=`mean`/shape |
+| exponential | `('exponential', rate)` | `rate` must be a `float`>=0 |
+| Zipf | `('zipf', a)` | `x` must be a number |
+| negative binomial | `('negative_binomial', r, q)` | `r`>=1 must be an `int`>=1, 0<`q`<1 must be a `float` |
+
+</details>
 
 # Simulation of phylogenetic trees
 
@@ -249,78 +269,6 @@ For available distributions and their syntax see below.
 
 </details>
 
-## Distance Matrix and Noise
-
-Distances derived from (real-life) gene or protein sequences are burdened with noise.
-Such data can either be modeled by simulating sequences, or by disturbing the distances specified by a given tree directly.
-
-<details>
-<summary>The latter alternative is described briefly in this section. (Click to expand)</summary>
-
-The additive (i.e., noiseless) distance from a **pruned** gene tree can be computed using the function `distance_matrix(tree)` from `asymmetree.tools.PhyloTreeTools`.
-It returns a tuple containing a list of leaves in the tree (corresponding to the row/column order) and the distance matrix as a 2-dimensional `numpy` array.
-
-    # tree is a pruned gene tree
-    leaves, D = tree.distance_matrix()
-    leaf_index_dict = {leaf: i for i, leaf in enumerate(leaves)}
-
-In the next step, noise can be introduced into a distance matrix using the `asymmetree.treeevolve.DistanceNoise` module.
-Random noise can be simulated with the function `noisy_matrix(orig_matrix, sd)`.
-
-The following keyword parameters are available:
-
-| Parameter (with default value) | Description and type |
-| --- | ----------- |
-| `orig_matrix` | matrix to be disturbed (2-dimensional `numpy` array) |
-| `sd` | standard deviation of a normal distribution with mean 1 from which noise factors are drawn (`float`) |
-| `metric_repair='reject'` | method to ensure that the resulting distance matrix is still a metric, available are the rejection of noise steps that violate the metric property (`'reject'`), the decrease-only metric repair (`'DOMR'`) and the general metric repair (`'general'`) algorithm |
-
-Alternatively, the function `convex_linear_comb(D1, D2)` can be used to simulate systematically biased noise by computing a linear convex combination with a disturbance matrix.
-The function thus takes two distance matrices (`numpy` arrays) not necessarily of the same size as input and disturbs them with one another.
-The contribution of the respective disturbance matrix is controlled by the keyword parameter `alpha` (default is `0.5`).
-If the keyword parameter `first_only` is `True`, only the first disturbed matrix is returned.
-Otherwise, both are returned in a `tuple`.
-
-</details>
-
-## Tree visualization
-
-The function `visualize(tree, color_dict=None, save_as=False)` in the module `asymmetree.visualize.TreeVis` uses matplotlib to draw a simulated species or gene tree. The `color_dict` parameter can be used to specify the colors of the (non-loss) leaves, and `save_as` is used to specify a filename where the image is saves.
-
-The function `assign_colors(species_tree, gene_tree)` of the module takes to trees as input and assign to each non-loss species leaf a unique color and to each non-color gene the assigned color of the species to which this gene belongs.
-
-<details>
-<summary>Example usage: (Click to expand)</summary>
-
-    import asymmetree.treeevolve as te
-    from asymmetree.visualize.TreeVis import visualize, assign_colors
-
-    S = te.species_tree_n_age(6, 1.0)
-
-    # dated gene tree (with losses)
-    T1 = te.dated_gene_tree(S, dupl_rate=0.5,
-                            loss_rate=0.5, hgt_rate=0.5)
-    T2 = te.rate_heterogeneity(T1, S, base_rate=1.0,
-                               autocorr_variance=0.1,
-                               rate_increase=('gamma', 0.5, 2.2),
-                               inplace=False)
-
-    # pruned gene tree
-    T3 = te.prune_losses(T2)
-
-    # assign colors and visualize
-    species_colors, gene_colors = assign_colors(S, T1)
-    visualize(S, color_dict=species_colors, save_as='S.pdf')
-    visualize(T1, color_dict=gene_colors, save_as='T1.pdf')
-    visualize(T2, color_dict=gene_colors, save_as='T2.pdf')
-    visualize(T3, color_dict=gene_colors, save_as='T3.pdf')
-
-![tree1](resources/images/example-tree1.png)
-![tree2](resources/images/example-tree2.png)
-![tree3](resources/images/example-tree3.png)
-![tree4](resources/images/example-tree4.png)
-
-</details>
 
 # Simulation of sequences
 
@@ -633,7 +581,48 @@ After step (ii), the `list`s of sequence `dict`s are accessible via the attribut
     # 'fasta_files' and 'alignments' in 'path/to/genome_directory'
 </details>
 
-# Analysis of the simulated scenarios
+# Additional features
+
+## Tree visualization
+
+The function `visualize(tree, color_dict=None, save_as=False)` in the module `asymmetree.visualize.TreeVis` uses matplotlib to draw a simulated species or gene tree. The `color_dict` parameter can be used to specify the colors of the (non-loss) leaves, and `save_as` is used to specify a filename where the image is saves.
+
+The function `assign_colors(species_tree, gene_tree)` of the module takes to trees as input and assign to each non-loss species leaf a unique color and to each non-color gene the assigned color of the species to which this gene belongs.
+
+<details>
+<summary>Example usage: (Click to expand)</summary>
+
+    import asymmetree.treeevolve as te
+    from asymmetree.visualize.TreeVis import visualize, assign_colors
+
+    S = te.species_tree_n_age(6, 1.0)
+
+    # dated gene tree (with losses)
+    T1 = te.dated_gene_tree(S, dupl_rate=0.5,
+                            loss_rate=0.5, hgt_rate=0.5)
+    T2 = te.rate_heterogeneity(T1, S, base_rate=1.0,
+                               autocorr_variance=0.1,
+                               rate_increase=('gamma', 0.5, 2.2),
+                               inplace=False)
+
+    # pruned gene tree
+    T3 = te.prune_losses(T2)
+
+    # assign colors and visualize
+    species_colors, gene_colors = assign_colors(S, T1)
+    visualize(S, color_dict=species_colors, save_as='S.pdf')
+    visualize(T1, color_dict=gene_colors, save_as='T1.pdf')
+    visualize(T2, color_dict=gene_colors, save_as='T2.pdf')
+    visualize(T3, color_dict=gene_colors, save_as='T3.pdf')
+
+![tree1](resources/images/example-tree1.png)
+![tree2](resources/images/example-tree2.png)
+![tree3](resources/images/example-tree3.png)
+![tree4](resources/images/example-tree4.png)
+
+</details>
+
+## Analysis of the simulated scenarios
 
 The subpackage `asymmetree.analysis` contains various functions to extract information from the simulated scenarios.
 
@@ -689,53 +678,32 @@ In order to reduce runtime, precomputed instances of the class `LCA` (see [trald
 
 </details>
 
+## Distance Matrix and Noise
 
-# Distributions for sampling
+Distances derived from (real-life) gene or protein sequences are burdened with noise.
+Such data can either be modeled by simulating sequences, or by disturbing the distances specified by a given tree directly.
+The latter alternative is described briefly in this section.
 
-<details>
-<summary>The following distributions are available for sampling: (Click to expand)</summary>
+The additive (i.e., noiseless) distance from a **pruned** gene tree can be computed using the function `distance_matrix(tree)` from `asymmetree.tools.PhyloTreeTools`.
+It returns a tuple containing a list of leaves in the tree (corresponding to the row/column order) and the distance matrix as a 2-dimensional `numpy` array.
 
-| Distribution | Syntax | Parameters |
-| --- | --- | --- |
-| constant | `x` or `('constant', x)` | `x` must be a number |
-| uniform (continuous) | `('uniform', a, b)` | `a`<=`b` must be numbers |
-| uniform (discrete) | `('uniform_discrete', a, b)` | `a`<=`b` must be `int`s |
-| gamma | `('gamma', shape, scale)` | `shape` and `scale` must be `floats`>0 |
-| gamma (mean) | `('gamma_mean', mean)` | `mean` must be a number>0, shape=1 and scale=`mean`/shape |
-| exponential | `('exponential', rate)` | `rate` must be a `float`>=0 |
-| Zipf | `('zipf', a)` | `x` must be a number |
-| negative binomial | `('negative_binomial', r, q)` | `r`>=1 must be an `int`>=1, 0<`q`<1 must be a `float` |
+    # tree is a pruned gene tree
+    leaves, D = tree.distance_matrix()
+    leaf_index_dict = {leaf: i for i, leaf in enumerate(leaves)}
 
-</details>
+In the next step, noise can be introduced into a distance matrix using the `asymmetree.treeevolve.DistanceNoise` module.
+Random noise can be simulated with the function `noisy_matrix(orig_matrix, sd)`.
 
-# Package overview
+The following keyword parameters are available:
 
-<details>
-<summary>AsymmeTree contains the following subpackes and modules: (Click to expand)</summary>
+| Parameter (with default value) | Description and type |
+| --- | ----------- |
+| `orig_matrix` | matrix to be disturbed (2-dimensional `numpy` array) |
+| `sd` | standard deviation of a normal distribution with mean 1 from which noise factors are drawn (`float`) |
+| `metric_repair='reject'` | method to ensure that the resulting distance matrix is still a metric, available are the rejection of noise steps that violate the metric property (`'reject'`), the decrease-only metric repair (`'DOMR'`) and the general metric repair (`'general'`) algorithm |
 
-| Packages and modules | Description |
-| --- | --- |
-| `asymmetree.treeevolve` | --- |
-| `asymmetree.treeevolve.SpeciesTree` | simulator for dated species trees with different models |
-| `asymmetree.treeevolve.GeneTree` | simulator for dated gene trees, construction of the pruned gene tree |
-| `asymmetree.treeevolve.RateHeterogeneity` | simulation of evolution rate asymmetries, autocorrelation between ancestors and descendants as well as correlation between genes in the same species |
-| `asymmetree.treeevolve.DistanceNoise` | generation of a noisy matrix (random perturbation or wrong topology noise) |
-| `asymmetree.seqevolve` | --- |
-| `asymmetree.seqevolve.Evolver` | includes the class `Evolver` for the simulation of sequences along a phylogenetic tree |
-| `asymmetree.seqevolve.EvolvingSequence` | data structure for sequences that are under evolution based on a doubly-linked list |
-| `asymmetree.seqevolve.SubstModel` | substitution model for the sequence simulation |
-| `asymmetree.seqevolve.IndelModel` | insertion/deletion (indel) model |
-| `asymmetree.seqevolve.HetModel` | model for rate heterogeneity among the sites of an evolving sequence and for invariant sites |
-| `asymmetree.seqevolve.Alignment` | construction of the true multiple sequence alignment after the simulation of sequences along a tree |
-| `asymmetree.seqevolve.EmpiricalModels` | Contains rate matrices and equilibrium frequencies for the empirical substitution models, taken from [this website](http://giphy.pasteur.fr/empirical-models-of-amino-acid-substitution/). |
-| `asymmetree.genome` | --- |
-| `asymmetree.genome.GenomeSimulator` | includes the class `GenomeSimulator `for the simulation of multiple gene families along a common species tree |
-| `asymmetree.tools` | --- |
-| `asymmetree.tools.DistanceCalculation` | calculation of maximum likelihood distances of pairs of aligned sequences |
-| `asymmetree.tools.Sampling` | includes the class `Sampler` which support drawing numbers from various distributions |
-| `asymmetree.tools.PhyloTreeTools` | contains various methods for the manipulation of phylogenetic tree including Newick parsers (`to_newick` and `parse_newick()`) |
-| `asymmetree.analysis` | --- |
-| `asymmetree.analysis.BestMatches` | computation of the true (R)BMG from a gene tree as well as the true orthology relation, construction of a least resolved tree (LRT) from a BMG via informative triples or from a tree |
-| `asymmetree.analysis.HGT` | extraction of transfer edges from a gene tree (together with a species tree), construction of the directed and undirected Fitch graph, comparison of the divergence time of genes with the divergence time of their respective species (LDT graphs) |
-
-</details>
+Alternatively, the function `convex_linear_comb(D1, D2)` can be used to simulate systematically biased noise by computing a linear convex combination with a disturbance matrix.
+The function thus takes two distance matrices (`numpy` arrays) not necessarily of the same size as input and disturbs them with one another.
+The contribution of the respective disturbance matrix is controlled by the keyword parameter `alpha` (default is `0.5`).
+If the keyword parameter `first_only` is `True`, only the first disturbed matrix is returned.
+Otherwise, both are returned in a `tuple`.
