@@ -1,9 +1,8 @@
-### Tree data structures
+# Tree data structures
 
 The class `Tree` in [tralda](https://github.com/david-schaller/tralda) implements a tree data structure which is essential for most of the modules in the package.
 
-<details>
-<summary>The nodes in the simulated trees have attributes: (Click to expand)</summary>
+The nodes in the simulated trees have attributes:
 
 | Attribute | Description and type |
 | --- | ----------- |
@@ -14,7 +13,6 @@ The class `Tree` in [tralda](https://github.com/david-schaller/tralda) implement
 | `dist` | evolutionary distance from the parent vertex (`double`); if no evolution rates (see below) were simulated yet, then this value corresponds to the divergence time between the vertex and its parent |
 | `transferred` | only gene trees; indicates whether the edge from the parent is the transfer edge from an HGT event; `1` if this is the case and `0` otherwise |
 
-</details>
 
 All simulated trees can be serialized in either JSON format or the Python-specific serialization format (using the library `pickle`).
 By default, the serialization format is inferred from the file extension.
@@ -40,7 +38,7 @@ To suppress this, use `to_newick(reconc=False)`. Likewise, to suppress the dista
 The function `parse_newick()` can handle this customized format as well as the standard Newick format.
 
 
-### Simulation of phylogenetic trees
+# Simulation of phylogenetic trees
 
 The subpackage `asymmetree.treeevolve` contains modules for the simulation and manipulation of species trees and gene trees.
 In terms of divergence time, these trees define an ultrametric on the set of their (extant) leaves.
@@ -85,7 +83,7 @@ Alternatively, sequences can be simulated along the tree, from which distances c
 
 </details>
 
-#### Species trees
+## Species trees
 
 AsymmeTree implements functions to simulate species trees conditioned on
 * the number of (extant-species) leaves `n` (function `species_tree_n(n, **kwargs)`)
@@ -135,7 +133,7 @@ The available parameters for the functions `species_tree_age(age, **kwargs)`) an
 
 </details>
 
-#### Gene trees
+## Gene trees
 
 Dated gene trees are simulated along a given species tree `S` using a birth-death process (Kendall 1948, Gillespie 1976) with speciation events as additional branching events (fixed time points given by the species tree). At each time point, the total event rate is given by the sum of the event rates over all branches that are currently active (not extinct).
 Thus, the total event rate in general increases during the simulation if the loss rate does not dominate the rates of the branching events.
@@ -196,7 +194,7 @@ It also removes the planted root.
 
 </details>
 
-#### Assignment of variable evolution rates
+## Rate Heterogeneity
 
 The module `RateHeterogeneity` contains functions to model realistic (asymmetric) evolution rates for a given gene tree.
 Moreover, correlation of the evolution rates between genes of the same (and closely related) species is introduced (autocorrelation, Kishino 2001).
@@ -251,7 +249,7 @@ For available distributions and their syntax see below.
 
 </details>
 
-#### Distance Matrix and Noise
+## Distance Matrix and Noise
 
 Distances derived from (real-life) gene or protein sequences are burdened with noise.
 Such data can either be modeled by simulating sequences, or by disturbing the distances specified by a given tree directly.
@@ -285,7 +283,7 @@ Otherwise, both are returned in a `tuple`.
 
 </details>
 
-### Tree visualization
+## Tree visualization
 
 The function `visualize(tree, color_dict=None, save_as=False)` in the module `asymmetree.visualize.TreeVis` uses matplotlib to draw a simulated species or gene tree. The `color_dict` parameter can be used to specify the colors of the (non-loss) leaves, and `save_as` is used to specify a filename where the image is saves.
 
@@ -324,7 +322,7 @@ The function `assign_colors(species_tree, gene_tree)` of the module takes to tre
 
 </details>
 
-### Simulation of sequences
+# Simulation of sequences
 
 The subpackage `asymmetree.seqevolve` contains modules for the simulation of nucleotide or amino acid sequences along a phylogenetic tree using time-continuous Markov chains, as usually applied for this purpose (for textbooks, see e.g. Felsenstein 2004, Yang 2006, Yang 2014).
 
@@ -371,7 +369,7 @@ Functions for outputting the true alignment are provided for several formats inc
                            alignment_format='phylip')
 </details>
 
-#### Substitution model
+## Substitution model
 
 A substitution model usually comprises an exchangeability matrix S and a vector π containing the equilibrium frequencies of the alphabet A of nucleobases, amino acids et cetera.
 From this, the rate matrix Q can be computed as SΠ where Π=diag(π<sub>1</sub>,...,π<sub>|A|</sub>) (Yang 2006).
@@ -416,7 +414,7 @@ Moreover, the model type (`'n'`/`'a'`) must fit this model.
 
 </details>
 
-#### Indel model
+## Indel model
 
 Insertions and deletions are modeled as in `Dawg` (Cartwright 2005).
 An indel model requires sitewise rates for insertion `insertion_rate` and deletion `deletion_rate`.
@@ -445,7 +443,7 @@ A zipf or negative binomial distribution are typically used for this purpose (Ca
 
 </details>
 
-#### Heterogeneity model
+## Heterogeneity model
 
 Selective pressure usually varies among the sites of a sequence under evolution.
 To model this, rate factors r for single sites or groups of sites are commonly drawn from a Gamma distribution (+Γ) with mean 1 and parameter α (Cartwright 2005, Fletcher 2009, Dalquen 2012).
@@ -495,7 +493,7 @@ Note that the +I-model can be used without the +Γ-model by setting `classes=1` 
 
 </details>
 
-#### The class Evolver
+## The class Evolver
 
 The class `Evolver` in the module `asymmetree.seqevolve.Evolver` evolves a sequence according to the specified models (see previous sections) along a phylogenetic tree.
 In AsymmeTree, the `dist` attribute of the vertex v in an edge uv of the tree (u is closer to the root) is always used as the **expected number of substitutions** along this edge.
@@ -568,7 +566,7 @@ The function `true_alignment()` can be used to compute (and optionally write int
 
 </details>
 
-### Simulation of genomes
+# Simulation of genomes
 
 The module `asymmetree.genome.GenomeSimulation` provides functions that combine the simulation of phylogenetic trees and sequences.
 In particular, the class `GenomeSimulator` combines multiple steps described in the previous sections in order to conveniently simulate whole genomes/proteomes.
@@ -635,7 +633,7 @@ After step (ii), the `list`s of sequence `dict`s are accessible via the attribut
     # 'fasta_files' and 'alignments' in 'path/to/genome_directory'
 </details>
 
-### Analysis of the simulated scenarios
+# Analysis of the simulated scenarios
 
 The subpackage `asymmetree.analysis` contains various functions to extract information from the simulated scenarios.
 
@@ -692,7 +690,7 @@ In order to reduce runtime, precomputed instances of the class `LCA` (see [trald
 </details>
 
 
-### Distributions for sampling
+# Distributions for sampling
 
 <details>
 <summary>The following distributions are available for sampling: (Click to expand)</summary>
@@ -710,7 +708,7 @@ In order to reduce runtime, precomputed instances of the class `LCA` (see [trald
 
 </details>
 
-### Package overview
+# Package overview
 
 <details>
 <summary>AsymmeTree contains the following subpackes and modules: (Click to expand)</summary>
