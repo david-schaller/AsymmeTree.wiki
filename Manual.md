@@ -522,14 +522,13 @@ The (optional) output directory contains serialized trees, fasta files, and the 
 The gene trees and the sequences are simulated in subsequent steps using the classes' functions
 (i) `simulate_gene_trees(n, **kwargs)` and (ii) `simulate_sequences(subst_model, **kwargs)`.
 
-<details>
-<summary>Details: (Click to expand)</summary>
-
 The first step (i) takes the same keyword parameters as input as the function `gene_trees()` where `n` is the number of gene families to be simulated.
 Thus, rates for the three event types (`dupl_rate`, `loss_rate`, `hgt_rate`), autocorrelation (`autocorr_variance`), the distribution of base rates (`base_rate_distr`) etc. can be specified.
 
 The second step (ii) simulates the sequences along the pruned part (without loss branches) of the simulated gene trees.
-The function takes the following parameters as input:
+
+<details>
+<summary>The function takes the following parameters as input: (Click to expand)</summary>
 
 | Parameter (with default value) | Description and type |
 | --- | ----------- |
@@ -543,11 +542,12 @@ The function takes the following parameters as input:
 | `write_fastas=True` | if `True `and an output directory was specified, write the `sequences` (one file **per species**) into the directory 'fasta_files' in the output directory (`bool`) |
 | `write_alignments=True` | if `True` and an output directory was specified, write the true alignments (one file **per gene tree**) into the directory 'alignments' in the output directory (`bool`) |
 
+</details>
+
 After step (i), the `list`s of full and pruned gene trees are accessible via the attributes `true_gene_trees` and `pruned_gene_trees`, respectively.
 Moreover, the full gene trees are serialized into the directory 'true_gene_trees' if an output directory was specified.
 After step (ii), the `list`s of sequence `dict`s are accessible via the attribute `sequence_dicts`.
 
-</details>
 
 <details>
 <summary>Example usage: (Click to expand)</summary>
