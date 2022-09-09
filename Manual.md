@@ -615,10 +615,10 @@ The function `assign_colors(species_tree, gene_tree)` of the module takes to tre
     visualize(T2, color_dict=gene_colors, save_as='T2.pdf')
     visualize(T3, color_dict=gene_colors, save_as='T3.pdf')
 
-![tree1](resources/images/example-tree1.png)
-![tree2](resources/images/example-tree2.png)
-![tree3](resources/images/example-tree3.png)
-![tree4](resources/images/example-tree4.png)
+![tree1](https://github.com/david-schaller/AsymmeTree/blob/master/resources/images/example-tree1.png)
+![tree2](https://github.com/david-schaller/AsymmeTree/blob/master/resources/images/example-tree2.png)
+![tree3](https://github.com/david-schaller/AsymmeTree/blob/master/resources/images/example-tree3.png)
+![tree4](https://github.com/david-schaller/AsymmeTree/blob/master/resources/images/example-tree4.png)
 
 </details>
 
